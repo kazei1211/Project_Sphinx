@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# .env file for sensitive information (e.g., token, credentials)
+.env
+
+# MacOS system files
+.DS_Store
+
+# Windows system files
+Thumbs.db
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Python Wheel
+*.whl
+
+# Test coverage
+.coverage
+*.coveragerc
+
+# Pytest
+.cache/
+
+# PyCharm project files
+*.iml
