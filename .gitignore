@@ -47,3 +47,5 @@ build/
 
 # PyCharm project files
 *.iml
+
+.env 
