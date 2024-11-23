@@ -1,7 +1,6 @@
 import discord
 from discord.ext import commands
-import os
-from dotenv import load_dotenv
+
 class Basic(commands.Cog):
 
   def __init__(self, bot):
@@ -17,18 +16,6 @@ class Basic(commands.Cog):
   @commands.command()
   async def hello(self, ctx):
     await ctx.send('Hello! I am Sphinx! Nice to meet you!')
-  
-  #Shutdown command
-  @commands.command()
-  async def shutdown(self, ctx):
-     if ctx.author.id == 700715322889601064: #replace 1234567890 with your discord id    
-      await ctx.send('See you later, Master! (´～`)')
-      await self.bot.close()
-     else:
-      await ctx.send("Only my master can shut me down! (╯°□°）╯︵ ┻━┻")
-
-  #restart command(todo)
-
 
 
   #ping command
@@ -42,14 +29,13 @@ class Basic(commands.Cog):
       ping_msg.set_thumbnail(url=self.bot.user.avatar.url)
       await ctx.send(embed=ping_msg)
 
-
   #rickroll command
   @commands.command()
   async def porn(self, ctx):
       file = discord.File("images//rickroll.gif", filename="rickroll.gif")
       rickRoll_msg = discord.Embed(
-          title='Suprise!',
-          description='U just got rickrolled!',
+          title='Surprise!',
+          description='U just got rick rolled!',
           color=discord.Color.blue()
       )
       rickRoll_msg.set_image(url="attachment://rickroll.gif")
