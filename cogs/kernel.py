@@ -1,5 +1,3 @@
-from encodings.aliases import aliases
-
 from discord.ext import commands
 import os
 
