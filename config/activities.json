@@ -1,0 +1,17 @@
+[
+  {
+    "id": "0",
+    "type": "playing",
+    "name": "with my master"
+  },
+  {
+    "id": "1",
+    "type": "watching",
+    "name": "memes"
+  },
+  {
+    "id": "2",
+    "type": "listening",
+    "name": "DOOM"
+  }
+]

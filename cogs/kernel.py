@@ -1,3 +1,5 @@
+from encodings.aliases import aliases
+
 from discord.ext import commands
 import os
 
@@ -14,13 +16,20 @@ class Kernel(commands.Cog):
         else:
             await ctx.send("Only my master can shut me down! (╯°□°）╯︵ ┻━┻")
 
+    # Shutdown command
+    @commands.command(aliases=['sleep', 'goodnight'])
+    async def go_to_sleep(self, ctx):
+        if ctx.author.id == 700715322889601064:
+            await ctx.send('Sleep well, Master! ><')
+            await self.bot.close()
+        else:
+            await ctx.send("Only my master can shut me down! (╯°□°）╯︵ ┻━┻")
     # Restart command
     @commands.command()
     async def restart(self, ctx):
         if ctx.author.id == 700715322889601064:
             await ctx.send('Sphinx will be back in a sec~ (´～`)')
             os.system('python main.py')
-            await self.bot.close()
         else:
             await ctx.send("Only my master can restart me! (╯°□°）╯︵ ┻━┻")
 
