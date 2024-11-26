@@ -28,17 +28,19 @@ class StatusAndActivity(commands.Cog):
             activity_name = activity_data["name"]
 
             await self.bot.change_presence(
-                status=discord.Status.idle,
+                status=discord.Status.invisible,
                 activity=discord.Activity(type=activity_type, name=activity_name)
             )
         else:
             print("No activities found to set!")
+
 
     # setting the status of the bot
     @commands.Cog.listener()
     async def on_ready(self):
       print("Sphinx is ready!")
       await self.change_activity()
+
 
     def cog_unload(self):
         self.change_activity.cancel()
