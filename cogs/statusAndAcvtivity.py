@@ -5,7 +5,6 @@ import random
 
 
 def load_activities():
-    # Load activities from activities.json file
     try:
         with open("config/activities.json", "r") as f:
             return json.load(f)
@@ -18,32 +17,44 @@ class StatusAndActivity(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.activities = load_activities()
-        self.change_activity.start()
 
-    @tasks.loop(seconds=30)
+    @tasks.loop(seconds=300)
     async def change_activity(self):
-        if self.activities:
-            activity_data = random.choice(self.activities)
-            activity_type = getattr(discord.ActivityType, activity_data["type"], discord.ActivityType.playing)
-            activity_name = activity_data["name"]
+        try:
+            if self.activities:
+                activity_data = random.choice(self.activities)
+                valid_activity_type = {
+                    "playing": discord.ActivityType.playing,
+                    "listening": discord.ActivityType.listening,
+                    "watching": discord.ActivityType.watching,
+                    "streaming": discord.ActivityType.streaming,
+                    "competing": discord.ActivityType.competing,
+                }
+                if "type" in activity_data and "name" in activity_data:
+                    activity_type = valid_activity_type.get(activity_data["type"].lower(), discord.ActivityType.playing)
+                    activity_name = activity_data["name"]
+                    await self.bot.change_presence(
+                        status=discord.Status.idle,
+                        activity=discord.Activity(type=activity_type, name=activity_name),
+                    )
+                    print(f"Activity set to: {activity_data['type']} {activity_name}")
+                else:
+                    print("Invalid activity data:", activity_data)
+            else:
+                print("No activities available!")
+        except Exception as e:
+            print(f"Error in change_activity: {e}")
 
-            await self.bot.change_presence(
-                status=discord.Status.invisible,
-                activity=discord.Activity(type=activity_type, name=activity_name)
-            )
-        else:
-            print("No activities found to set!")
-
-
-    # setting the status of the bot
     @commands.Cog.listener()
     async def on_ready(self):
-      print("Sphinx is ready!")
-      await self.change_activity()
-
+        print("Sphinx is ready!")
+        if not self.change_activity.is_running():
+            self.change_activity.start()
 
     def cog_unload(self):
         self.change_activity.cancel()
+
+
 
 async def setup(bot):
     await bot.add_cog(StatusAndActivity(bot))
