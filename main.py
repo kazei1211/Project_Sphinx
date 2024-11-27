@@ -8,8 +8,11 @@ from dotenv import load_dotenv
 #Load environment variables
 load_dotenv()
 
-# Bot instance
+# region: Credentials
+# Discord token
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
+#API 1...
+# endregion
 
 if not DISCORD_TOKEN:
     raise ValueError("DISCORD_TOKEN is missing")
