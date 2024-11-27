@@ -34,7 +34,7 @@ class StatusAndActivity(commands.Cog):
                     activity_type = valid_activity_type.get(activity_data["type"].lower(), discord.ActivityType.playing)
                     activity_name = activity_data["name"]
                     await self.bot.change_presence(
-                        status=discord.Status.idle,
+                        status=discord.Status.invisible,
                         activity=discord.Activity(type=activity_type, name=activity_name),
                     )
                     print(f"Activity set to: {activity_data['type']} {activity_name}")
