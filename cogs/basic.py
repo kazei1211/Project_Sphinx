@@ -6,13 +6,10 @@ class Basic(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-
-
     #greets the user
     @commands.command(aliases=['hi', 'hey'])
     async def hello(self, ctx):
         await ctx.send('Hello! I am Sphinx! Nice to meet you!')
-
 
     #ping command
     @commands.command()
@@ -29,8 +26,6 @@ class Basic(commands.Cog):
     @commands.command()
     async def porn(self, ctx):
         await ctx.send('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
-
-
 
 async def setup(bot):
     await bot.add_cog(Basic(bot))
