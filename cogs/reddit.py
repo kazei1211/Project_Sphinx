@@ -9,11 +9,14 @@ class Reddit(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         # Initialize asyncpraw Reddit instance
-        self.reddit = asyncpraw.Reddit(
-            client_id=REDDIT_CLIENT_ID,
-            client_secret=REDDIT_CLIENT_SECRET,
-            user_agent='script:RandomMeme:v1.0 (by /u/Wild-Mouse6935)'
-        )
+        try:
+            self.reddit = asyncpraw.Reddit(
+                client_id=REDDIT_CLIENT_ID,
+                client_secret=REDDIT_CLIENT_SECRET,
+                user_agent='script:RandomMeme:v1.0 (by /u/Wild-Mouse6935)'
+            )
+        except Exception as e:
+            print(f'Failed to initialize Reddit instance: {e}')
 
     @commands.Cog.listener()
     async def on_ready(self):
