@@ -9,9 +9,9 @@ def load_activities():
         with open("config/activities.json", "r") as f:
             return json.load(f)
     except FileNotFoundError:
-        print("activities.json not found!")
+        print("Activities.json not found!")
+        print("Setting activities to default...")
         return []
-
 
 class StatusAndActivity(commands.Cog):
     def __init__(self, bot):
