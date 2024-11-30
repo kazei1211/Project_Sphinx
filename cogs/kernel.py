@@ -1,8 +1,6 @@
 from discord.ext import commands
 import os
-import json
-from utils.admins import get_admins_ids, load_admins
-
+from utils.admins import get_admins_ids
 admin_ids = get_admins_ids()
 
 class Kernel(commands.Cog):
