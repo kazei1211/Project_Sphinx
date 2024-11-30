@@ -1,7 +1,7 @@
 import os
 
 #ensure the .env file exists if not create it
-def ensure_env_file(file_path=".env", target_region="Credentials", check_path="config/config.py"):
+def ensure_env_file(file_path=".env", target_region="Credentials", check_path="utils/config.py"):
     if not os.path.exists(file_path):
         print (f"{file_path} not found, generating template...")
         env_generator(file_path, check_path, target_region)

@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 from random import choice
 import asyncpraw
-from config.config import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
+from utils.config import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
 
 sub_reddit = 'memes'
 class Reddit(commands.Cog):

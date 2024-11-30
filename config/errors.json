@@ -1,0 +1,7 @@
+{
+    "ZeroDivisionError": "You tried to divide by zero. Please check your inputs!",
+    "ValueError": "Invalid value provided. Ensure the input meets requirements.",
+    "KeyError": "A required key is missing. Please check your data.",
+    "UnauthorizedAccessError": "You do not have the necessary permissions to perform this action.",
+    "GenericError": "An unexpected error occurred. Please try again later."
+}
