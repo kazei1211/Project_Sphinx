@@ -15,7 +15,7 @@ async def load_cogs():
             cog_name = filename[:-3]
             try:
                 await bot.load_extension(f"cogs.{cog_name}")  # Asynchronous loading
-                print(f'Loaded {filename}')
+                print(f'Loaded {filename} successfully!')
             except Exception as load_error:
                 print(f'Failed to load {filename}: {load_error}')
 
