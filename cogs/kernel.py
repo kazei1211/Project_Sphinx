@@ -35,4 +35,5 @@ class Kernel(commands.Cog):
             await ctx.send("Only my master can restart me! (╯°□°）╯︵ ┻━┻")
 
 async def setup(bot):
+    print('Kernel cog is ready!')
     await bot.add_cog(Kernel(bot))

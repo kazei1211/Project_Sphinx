@@ -18,10 +18,6 @@ class Reddit(commands.Cog):
         except Exception as e:
             print(f'Failed to initialize Reddit instance: {e}')
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        print('Reddit cog is ready')
-
     @commands.command()
     async def meme(self, ctx):
         subreddit = await self.reddit.subreddit(sub_reddit)  # Use `await` here
@@ -54,4 +50,5 @@ class Reddit(commands.Cog):
 
 
 async def setup(bot):
+    print('Reddit cog is ready!')
     await bot.add_cog(Reddit(bot))

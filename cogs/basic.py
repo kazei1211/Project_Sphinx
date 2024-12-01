@@ -28,4 +28,5 @@ class Basic(commands.Cog):
         await ctx.send('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
 
 async def setup(bot):
+    print('Basic cog is ready!')
     await bot.add_cog(Basic(bot))

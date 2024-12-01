@@ -57,4 +57,5 @@ class StatusAndActivity(commands.Cog):
 
 
 async def setup(bot):
+    print("StatusAndActivity cog is ready!")
     await bot.add_cog(StatusAndActivity(bot))
