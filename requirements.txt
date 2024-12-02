@@ -3,4 +3,3 @@ asyncpraw==7.8.0
 python-dotenv==1.0.1
 easy-pil==0.4.0
 pillow==10.4.0
-

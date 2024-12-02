@@ -34,7 +34,7 @@ class StatusAndActivity(commands.Cog):
                     activity_type = valid_activity_type.get(activity_data["type"].lower(), discord.ActivityType.playing)
                     activity_name = activity_data["name"]
                     await self.bot.change_presence(
-                        status=discord.Status.invisible,
+                        status=discord.Status.idle,
                         activity=discord.Activity(type=activity_type, name=activity_name),
                     )
                     print(f"Activity set to: {activity_data['type']} {activity_name}")
@@ -47,12 +47,14 @@ class StatusAndActivity(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Sphinx is ready!")
+        print("Sphinx is going to do something...")
+
         if not self.change_activity.is_running():
             self.change_activity.start()
 
     def cog_unload(self):
         self.change_activity.cancel()
+        print("StatusAndActivity cog is unloaded!")
 
 
 
