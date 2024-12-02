@@ -1,5 +1,3 @@
-from operator import truediv
-
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -9,7 +7,7 @@ from utils.member_card_generator import MemberCardGenerator
 class MemberJoinHandler(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.new_card = MemberCardGenerator()
+        self.new_card = MemberCardGenerator(bot)
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
