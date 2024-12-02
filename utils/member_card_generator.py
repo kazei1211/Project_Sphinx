@@ -3,7 +3,6 @@ from discord import http
 import os
 import easy_pil
 import random
-from datetime import datetime
 
 from utils.get_font_text_size import GetFontTextSize
 
@@ -89,7 +88,7 @@ class MemberCardGenerator:
 
         await self.check_name_length(member)
         # Calculate text width of member.name and position for centering
-        name_text_width = GetFontTextSize.get_pil_text_width(f"{member.name}!", self.name_font_size, self.font_path)
+        name_text_width = GetFontTextSize.get_pil_text_width(f"{member.name}", self.name_font_size, self.font_path)
         name_pos_x = self.name_box_start_x + (self.box_width - name_text_width) / 2
 
 

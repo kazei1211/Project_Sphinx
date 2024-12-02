@@ -3,33 +3,41 @@ from discord.ext import commands
 from discord import http
 from discord import app_commands
 from utils.member_card_generator import MemberCardGenerator
+from utils.admins import is_admin
 
 class CommandTest(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.CardGenerator = MemberCardGenerator(bot)
 
-    @commands.command()
-    async def test_join(self, ctx, member_id: int = None):
+    @app_commands.command(name="test_join", description="Simulate a member joining the server.")
+    async def test_join(self, interaction: discord.Interaction, member: discord.Member = None):
         """Simulates a member joining the server."""
-        guild = ctx.guild
-        if not member_id:
-            # Use the command author as the simulated member
-            member = ctx.author
-        else:
-            # Fetch a specific member using their ID
-            member = guild.get_member(member_id)
-            if not member:
-                await ctx.send("Member not found in the server.")
-                return
+        # Check if the user has admin privileges
+        if not is_admin(interaction.user.id):
+            await interaction.response.send_message("You are not authorized to use this command.", ephemeral=True)
+            return
 
-        # Simulate the on_member_join event
-        await self.bot.dispatch("member_join", member)
-        await ctx.send(f"Simulated member join for {member.name}.")
+        # Use the current user if no member is specified
+        if not member:
+            member = interaction.user
 
-    # @staticmethod
-    # @bot.command()
-    # async def banner(ctx, user: discord.Member):
+        guild = interaction.guild  # Get the guild from the interaction
+        if not guild:
+            await interaction.response.send_message("This command must be run in a server.", ephemeral=True)
+            return
+
+        welcome_channel = guild.system_channel
+        if not welcome_channel:
+            await interaction.response.send_message("No system channel set for this server.", ephemeral=True)
+            return
+
+        try:
+            # Simulate the `member_join` event
+            self.bot.dispatch("member_join", member)
+            await interaction.response.send_message(f"Simulated member join for {member}.", ephemeral=True)
+        except Exception as e:
+            await interaction.response.send_message(f"Error simulating: {e}", ephemeral=True)
 
     @app_commands.command(name="test_banner", description="get member banner command.")
     async def test_banner(self, interaction: discord.Interaction, member: discord.Member = None):
