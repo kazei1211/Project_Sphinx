@@ -22,6 +22,9 @@ class CommandTest(commands.Cog):
         await self.bot.dispatch("member_join", member)
         await ctx.send(f"Simulated member join for {member.name}.")
 
+    async def cog_unload(self) -> None:
+        print('CommandTest cog is unloaded!')
+
 async def setup(bot):
     print('CommandTest cog is ready!')
     await bot.add_cog(CommandTest(bot))

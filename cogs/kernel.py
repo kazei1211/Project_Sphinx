@@ -12,6 +12,8 @@ class Kernel(commands.Cog):
     @commands.command()
     async def shutdown(self, ctx):
         if ctx.author.id in self.admin_ids:
+            print("=========================================")
+            print("Shutting down Sphinx...")
             await ctx.send('See you later, Master! (´～`)')
             await self.bot.close()
         else:
@@ -21,6 +23,8 @@ class Kernel(commands.Cog):
     @commands.command(aliases=['sleep', 'goodnight'])
     async def go_to_sleep(self, ctx):
         if ctx.author.id in self.admin_ids:
+            print("=========================================")
+            print("Shutting down Sphinx...")
             await ctx.send('Sleep well, Master! ><')
             await self.bot.close()
         else:
@@ -29,10 +33,15 @@ class Kernel(commands.Cog):
     @commands.command()
     async def restart(self, ctx):
         if ctx.author.id in self.admin_ids:
+            print("=========================================")
+            print("Restarting Sphinx...")
             await ctx.send('Sphinx will be back in a sec~ (´～`)')
             os.system('python main.py')
         else:
             await ctx.send("Only my master can restart me! (╯°□°）╯︵ ┻━┻")
+
+    async def cog_unload(self) -> None:
+        print('Kernel cog is unloaded!')
 
 async def setup(bot):
     print('Kernel cog is ready!')

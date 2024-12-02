@@ -33,6 +33,18 @@ async def main():
             print(f"Unexpected error while waking Sphinx up: {load_error}")
 
 
+@bot.event
+async def on_ready():
+    print("Sphinx is ready!")
+    print("=========================================")
+
+    try:
+        synced_commands = await bot.tree.sync()
+        print(f"Synced {len(synced_commands)} commands!")
+    except Exception as sync_error:
+        print(f"Failed to sync commands: {sync_error}")
+
+
 if __name__ == "__main__":
     try:
         asyncio.run(main())
