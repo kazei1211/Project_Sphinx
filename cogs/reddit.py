@@ -1,10 +1,10 @@
 import discord
+from discord import app_commands
 from discord.ext import commands
 from random import choice
 import asyncpraw
 from utils.config import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
 
-sub_reddit = 'memes'
 
 class Reddit(commands.Cog):
     def __init__(self, bot):
@@ -20,23 +20,27 @@ class Reddit(commands.Cog):
             self.reddit = None
             print(f'Failed to initialize Reddit instance: {e}')
 
-    @commands.command()
-    async def meme(self, ctx):
+    @app_commands.command(name="meme", description="Get a random meme from Reddit.")
+    async def meme(self, interaction: discord.Interaction, sub_reddit: str = 'memes'):
+        """Fetches a random meme from the given subreddit."""
+
         # Check if Reddit is initialized
         if not self.reddit:
-            await ctx.send("Reddit API is not initialized. Please check your credentials!")
+            # noinspection PyUnresolvedReferences
+            await interaction.response.send_message("Reddit API is not initialized. Please check your credentials!")
             return
 
         try:
+            # Fetch subreddit
             subreddit = await self.reddit.subreddit(sub_reddit)
             posts_list = []
 
             # Collecting posts from subreddit
             async for post in subreddit.hot(limit=30):
                 if (
-                    not post.over_18
-                    and post.author is not None
-                    and any(post.url.endswith(ext) for ext in ['jpg', 'png', 'jpeg'])
+                        not post.over_18
+                        and post.author is not None
+                        and any(post.url.endswith(ext) for ext in ['jpg', 'png', 'jpeg'])
                 ):
                     posts_list.append((post.url, post.author.name))
                 elif post.author is None:  # Handle unknown authors
@@ -49,15 +53,18 @@ class Reddit(commands.Cog):
                     title=f'Random Meme For You!',
                     color=discord.Color.random()
                 )
-                meme_embed.set_author(name=f"Requested by {ctx.author.name}", icon_url=ctx.author.avatar)
+                meme_embed.set_author(name=f"Requested by {interaction.user.name}", icon_url=interaction.user.avatar)
                 meme_embed.set_image(url=meme[0])
                 meme_embed.set_footer(text=f"Posted by u/{meme[1]} on r/{sub_reddit}")
-                await ctx.send(embed=meme_embed)
+                # noinspection PyUnresolvedReferences
+                await interaction.response.send_message(embed=meme_embed)
             else:
-                await ctx.send('No memes found!')
+                # noinspection PyUnresolvedReferences
+                await interaction.response.send_message('No memes found!')
 
         except Exception as e:
-            await ctx.send("An error occurred while fetching memes. Please try again later!")
+            # noinspection PyUnresolvedReferences
+            await interaction.response.send_message("An error occurred while fetching memes. Please try again later!")
             print(f"Error fetching memes: {e}")
 
     async def cog_unload(self):

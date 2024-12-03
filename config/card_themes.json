@@ -1,0 +1,77 @@
+{
+  "default": {
+    "left_shape1": [
+      242,
+      234,
+      225
+    ],
+    "left_shape2": [
+      242,
+      0,
+      0,
+      50
+    ],
+    "bottom_shape1": [
+      0,
+      0,
+      0
+    ],
+    "bottom_shape2": [
+      27,
+      196,
+      87
+    ],
+    "text_color": "black",
+    "highlight_color": "white"
+  },
+  "dark": {
+    "left_shape1": [
+      30,
+      30,
+      30
+    ],
+    "left_shape2": [
+      50,
+      50,
+      50,
+      100
+    ],
+    "bottom_shape1": [
+      10,
+      10,
+      10
+    ],
+    "bottom_shape2": [
+      80,
+      80,
+      80
+    ],
+    "text_color": "white",
+    "highlight_color": "lightgrey"
+  },
+
+    "gundam": {
+      "left_shape1": [
+        248,
+        248,
+        248
+      ],
+      "left_shape2": [
+        245,
+        240,
+        87
+      ],
+      "bottom_shape1": [
+        255,
+        0,
+        20
+      ],
+      "bottom_shape2": [
+        51,
+        112,
+        255
+      ],
+      "text_color": "black",
+      "highlight_color": "white"
+    }
+}
