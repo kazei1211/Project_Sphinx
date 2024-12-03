@@ -1,3 +1,6 @@
+from imghdr import test_tiff
+from operator import truediv
+
 import discord
 from discord.ext import commands
 from discord import http
@@ -39,16 +42,28 @@ class CommandTest(commands.Cog):
         except Exception as e:
             await interaction.response.send_message(f"Error simulating: {e}", ephemeral=True)
 
-    @app_commands.command(name="test_banner", description="get member banner command.")
-    async def test_banner(self, interaction: discord.Interaction, member: discord.Member = None):
+    @app_commands.command(name="test_banner", description="Get the member's banner or server banner.")
+    @app_commands.describe(which="Choose between the user profile banner and the server profile banner.")
+    async def test_banner(self, interaction: discord.Interaction, which: str, member: discord.Member = None):
         if member == None:
             member = self.bot.author
-        banner_url = await self.CardGenerator.get_banner(member)
+        if which == "server":
+            banner_url = await self.CardGenerator.get_banner(member, global_banner=True)
+        else:
+            banner_url = await self.CardGenerator.get_banner(member, global_banner=False)
         if not banner_url:
             await interaction.response.send_message("No banner found.")
             return
         await interaction.response.send_message(f"{banner_url}")
 
+    @test_banner.autocomplete("which")
+    async def which_autocomplete(self, interaction: discord.Interaction, current: str):
+        options = ["server", "global"]
+        return [
+            app_commands.Choice(name=option, value=option)
+            for option in options
+            if current.lower() in option.lower()
+        ]
 
     async def cog_unload(self) -> None:
         print('CommandTest cog is unloaded!')
