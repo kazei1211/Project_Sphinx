@@ -5,11 +5,9 @@ import easy_pil
 import random
 import json
 
-from discord.app_commands import guilds
+from utils.text_handler import TextHandler
 
-from utils.get_font_text_size import GetFontTextSize
-
-class MemberCardGenerator:
+class MemberCard:
     def __init__(self, bot):
         self.bot = bot
         self.name_font_size = 100
@@ -142,11 +140,11 @@ class MemberCardGenerator:
         member_avatar = easy_pil.Editor(member_avatar_image).resize((350, 350), False).circle_image()
 
         await self.check_name_length(member)
-        name_text_width = GetFontTextSize.get_pil_text_width(f"{member.name}", self.name_font_size, self.font_path)
+        name_text_width = TextHandler.get_pil_text_width(f"{member.name}", self.name_font_size, self.font_path)
         name_pos_x = self.name_box_start_x + (self.box_width - name_text_width) / 2
 
         joined_date = member.joined_at.strftime("%B %d, %Y") if member.joined_at else "Unknown"
-        date_text_width = GetFontTextSize.get_pil_text_width(f"{joined_date}", 60, self.font_path)
+        date_text_width = TextHandler.get_pil_text_width(f"{joined_date}", 60, self.font_path)
         self.date_pos_x = 1920 - date_text_width - 30
 
         # Draw elements on the card

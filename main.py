@@ -1,3 +1,7 @@
+from utils.dependancy_validator import validate_dependencies
+validate_dependencies()
+
+
 import discord
 from discord.ext import commands
 import os
