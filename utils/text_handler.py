@@ -1,7 +1,7 @@
 from PIL import ImageFont
 
 
-class GetFontTextSize:
+class TextHandler:
     @staticmethod
     def get_pil_text_width(text, font_size, font_name):
         font = ImageFont.truetype(font_name, font_size)

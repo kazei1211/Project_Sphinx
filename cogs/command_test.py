@@ -1,17 +1,14 @@
-from imghdr import test_tiff
-from operator import truediv
-
 import discord
 from discord.ext import commands
-from discord import http
+
 from discord import app_commands
-from utils.member_card_generator import MemberCardGenerator
+from utils.member_card import MemberCard
 from utils.admins import is_admin
 
 class CommandTest(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.CardGenerator = MemberCardGenerator(bot)
+        self.CardGenerator = MemberCard(bot)
 
     @app_commands.command(name="test_join", description="Simulate a member joining the server.")
     async def test_join(self, interaction: discord.Interaction, member: discord.Member = None):

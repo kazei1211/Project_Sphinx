@@ -4,13 +4,13 @@ import discord
 import json
 from discord.ext import commands
 from discord import app_commands
-from utils.member_card_generator import MemberCardGenerator
+from utils.member_card import MemberCard
 
 
 class MemberJoinHandler(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.new_card = MemberCardGenerator(bot)
+        self.new_card = MemberCard(bot)
         self.themes = self.load_themes()
     @staticmethod
     def load_themes():
@@ -31,7 +31,7 @@ class MemberJoinHandler(commands.Cog):
             return
 
         try:
-            card = await MemberCardGenerator.new_member_card(self.new_card, member)
+            card = await MemberCard.new_member_card(self.new_card, member)
             await welcome_channel.send(f"Welcome {member.name}!", file=card)
             print(f"{member} has joined the server!")
         except Exception as e:
@@ -51,7 +51,7 @@ class MemberJoinHandler(commands.Cog):
             member = interaction.user
 
         try:
-            generator = MemberCardGenerator(self.bot)
+            generator = MemberCard(self.bot)
             card = await generator.card_template(member, theme=theme)
             # Convert the card to a file
             card_file = discord.File(fp=card.image_bytes, filename="member_card.png")
