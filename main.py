@@ -1,4 +1,4 @@
-from utils.dependancy_validator import validate_dependencies
+from utils.dependency_handler import validate_dependencies
 validate_dependencies()
 
 
@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 import os
 import asyncio
-from utils.config import DISCORD_TOKEN
+from utils.config_handler import DISCORD_TOKEN
 
 intents = discord.Intents.all()
 commands_prefix = '.' # Bot command prefix
