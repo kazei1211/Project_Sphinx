@@ -3,7 +3,7 @@ from discord.ext import commands
 
 from discord import app_commands
 from utils.member_card import MemberCard
-from utils.admins import is_admin
+from utils.admins_handler import is_admin
 
 class CommandTest(commands.Cog):
     def __init__(self, bot):

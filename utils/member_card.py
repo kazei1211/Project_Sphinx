@@ -25,6 +25,7 @@ class MemberCard:
         self.themes = self.load_themes()
         self.interaction = discord.Interaction
 
+    # Load the themes from the configuration file
     @staticmethod
     def load_themes():
         config_path = "./config/card_themes.json"
@@ -41,6 +42,7 @@ class MemberCard:
             print(f"Error parsing theme configuration file: {e}")
             return {}
 
+    # Get a random background image
     @staticmethod
     async def random_bg(image_path):
         images =  [image for image in os.listdir(image_path) if
@@ -53,6 +55,7 @@ class MemberCard:
             print(f"Selected image: {randomized_image}")
             return randomized_image
 
+    # Check the length of the member's name
     async def check_name_length(self, member: discord.Member):
         if 15 < len(member.name) <= 20:
             self.name_font_size = 70
@@ -61,6 +64,7 @@ class MemberCard:
             self.name_font_size = 60
             self.name_pos_y = 790
 
+    # Get the banner of the member
     async def get_banner(self, member: discord.Member, get_animated: bool = True, global_banner: bool = False):
         try:
             if global_banner:
@@ -98,18 +102,19 @@ class MemberCard:
             print(f"Error fetching banner: {e}")
             return None
 
+    # Return the new member card
     async def new_member_card(self, member: discord.Member):
         bg = await self.card_template(member, True)
         card = discord.File(fp=bg.image_bytes, filename=f"{member.id}_welcome.png")
         return card
 
+    # Return the member card
     async def member_card(self, member: discord.Member):
         bg = await self.card_template(member)
         card = discord.File(fp=bg.image_bytes, filename=f"{member.id}_card.png")
         return card
 
-
-
+    # Generate the card template
     async def card_template(self, member: discord.Member, is_new: bool = False, theme: str = "default", ):
         randomized_image = await self.random_bg(self.image_path)
 

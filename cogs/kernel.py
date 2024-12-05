@@ -1,6 +1,6 @@
 from discord.ext import commands
 import os
-from utils.admins import get_admins_ids
+from utils.admins_handler import get_admins_ids
 admin_ids = get_admins_ids()
 
 class Kernel(commands.Cog):
