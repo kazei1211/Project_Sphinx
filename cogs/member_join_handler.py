@@ -1,5 +1,3 @@
-from email.policy import default
-
 import discord
 import json
 from discord.ext import commands
@@ -32,8 +30,8 @@ class MemberJoinHandler(commands.Cog):
 
         try:
             card = await MemberCard.new_member_card(self.new_card, member)
-            await welcome_channel.send(f"Welcome {member.name}!", file=card)
-            print(f"{member.mention} has joined the server!")
+            await welcome_channel.send(f"Welcome {member.mention}!", file=card)
+            print(f"{member} has joined the server!")
         except Exception as e:
             print(f"Error creating or sending the welcome card: {e}")
 
