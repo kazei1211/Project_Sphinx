@@ -1,0 +1,30 @@
+import discord
+from discord import app_commands
+from discord.ext import commands
+from slash_commands.kernel_level.shutdown import Shutdown
+from slash_commands.kernel_level.restart import Restart
+from slash_commands.kernel_level.test_join import TestJoin
+
+
+class Kernel(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+        #init the commands
+        self.shutdown_command = Shutdown(bot)
+        self.restart_command = Restart(bot)
+
+    @app_commands.command(name="shutdown", description="Shut down Sphinx.")
+    async def shutdown(self, interaction):
+        await self.shutdown_command.execute(interaction)
+
+    @app_commands.command(name="restart", description="Restart Sphinx.")
+    async def restart(self, interaction):
+        await self.restart_command.execute(interaction)
+
+    @app_commands.command(name="test_join", description="Simulate member join event.")
+    async def test_join(self, interaction, member:discord.Member = None):
+        await TestJoin(self.bot).execute(interaction, member)
+
+async def setup(bot):
+    print("Kernel cog is ready!")
+    await bot.add_cog(Kernel(bot))

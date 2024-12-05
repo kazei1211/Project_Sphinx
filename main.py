@@ -15,7 +15,7 @@ bot = commands.Bot(command_prefix=commands_prefix, intents=intents)
 # Load cogs
 async def load_cogs():
     for filename in os.listdir("./cogs"):
-        if filename.endswith(".py"):
+        if filename.endswith(".py") and filename != "__init__.py":
             cog_name = filename[:-3]
             try:
                 await bot.load_extension(f"cogs.{cog_name}")  # Asynchronous loading
