@@ -30,27 +30,27 @@ cd $PROJECT_PATH
 
 # Pull the latest changes from the Git repository (if needed)
 echo "Pulling the latest changes from the Git repository..."
-git pull origin main || { echo "Git pull failed"; exit 1; }
+git pull origin master || { echo "Git pull failed"; exit 1; }
 
 # Build the Docker image
 echo "Building the Docker image..."
-docker build -t $DOCKER_IMAGE_NAME -f $DOCKERFILE_PATH . || { echo "Docker build failed"; exit 1; }
+sudo docker build -t $DOCKER_IMAGE_NAME -f $DOCKERFILE_PATH . || { echo "Docker build failed"; exit 1; }
 
 # Stop and remove the previous container (if exists)
 echo "Stopping and removing previous container..."
-docker stop $DOCKER_CONTAINER_NAME || true
-docker rm $DOCKER_CONTAINER_NAME || true
+sudo docker stop $DOCKER_CONTAINER_NAME || true
+sudo docker rm $DOCKER_CONTAINER_NAME || true
 
 # Run the Docker container
 echo "Running the Docker container..."
-docker run -d \
+sudo docker run -d \
   --name $DOCKER_CONTAINER_NAME \
   --env-file $ENV_FILE_PATH \
   $DOCKER_IMAGE_NAME || { echo "Docker run failed"; exit 1; }
 
 # Verify if the container is running
 echo "Checking if the container is running..."
-docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
+sudo docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
 
 if [ $? -eq 0 ]; then
     echo "$DOCKER_CONTAINER_NAME is running successfully."
