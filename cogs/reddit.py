@@ -67,6 +67,55 @@ class Reddit(commands.Cog):
             await interaction.response.send_message("An error occurred while fetching memes. Please try again later!")
             print(f"Error fetching memes: {e}")
 
+    @app_commands.command(name="cat", description="Get a random cat picture from Reddit.")
+    async def cat(self, interaction: discord.Interaction):
+        """Fetches a random meme from the given subreddit."""
+
+        # Check if Reddit is initialized
+        if not self.reddit:
+            # noinspection PyUnresolvedReferences
+            await interaction.response.send_message("Reddit API is not initialized. Please check your credentials!")
+            return
+
+        try:
+            # Fetch subreddit
+            sub_array = ['cats', 'catpictures', 'kittens', 'catpics', 'cat']
+            sub_reddit = choice(sub_array)
+            subreddit = await self.reddit.subreddit(sub_reddit)
+            posts_list = []
+
+            # Collecting posts from subreddit
+            async for post in subreddit.hot(limit=30):
+                if (
+                        not post.over_18
+                        and post.author is not None
+                        and any(post.url.endswith(ext) for ext in ['jpg', 'png', 'jpeg'])
+                ):
+                    posts_list.append((post.url, post.author.name))
+                elif post.author is None:  # Handle unknown authors
+                    posts_list.append((post.url, 'Unknown'))
+
+            if posts_list:
+                # Pick a random meme
+                meme = choice(posts_list)
+                meme_embed = discord.Embed(
+                    title=f'Random cat pic For You!',
+                    color=discord.Color.random()
+                )
+                meme_embed.set_author(name=f"Requested by {interaction.user.name}", icon_url=interaction.user.avatar)
+                meme_embed.set_image(url=meme[0])
+                meme_embed.set_footer(text=f"Posted by u/{meme[1]} on r/{sub_reddit}")
+                # noinspection PyUnresolvedReferences
+                await interaction.response.send_message(embed=meme_embed)
+            else:
+                # noinspection PyUnresolvedReferences
+                await interaction.response.send_message('No cat pics found!')
+
+        except Exception as e:
+            # noinspection PyUnresolvedReferences
+            await interaction.response.send_message("An error occurred while fetching cat. Please try again later!")
+            print(f"Error fetching memes: {e}")
+
     async def cog_unload(self):
         if self.reddit:
             await self.reddit.close()
