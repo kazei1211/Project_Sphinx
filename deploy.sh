@@ -1,62 +1,41 @@
 #!/bin/bash
 
-# Define variables
-APP_NAME="SphinxBot"
-DOCKER_IMAGE_NAME="sphinx"
-DOCKER_CONTAINER_NAME="sphinx"
-DOCKERFILE_PATH="./Dockerfile"
-REQUIREMENTS_PATH="./requirements.txt"
-ENV_FILE_PATH="./.env"
-PROJECT_PATH="/projects/Sphinx"
-
-# Check if the necessary files exist
-if [ ! -f "$DOCKERFILE_PATH" ]; then
-    echo "Dockerfile not found at $DOCKERFILE_PATH"
+# Ensure that Docker and Docker Compose are installed
+if ! command -v docker &> /dev/null; then
+    echo "Docker is not installed. Please install Docker first."
     exit 1
 fi
 
-if [ ! -f "$REQUIREMENTS_PATH" ]; then
-    echo "Requirements file not found at $REQUIREMENTS_PATH"
+if ! command -v docker-compose &> /dev/null; then
+    echo "Docker Compose is not installed. Please install Docker Compose first."
     exit 1
 fi
 
-if [ ! -f "$ENV_FILE_PATH" ]; then
-    echo ".env file not found at $ENV_FILE_PATH"
+# Define the environment file path
+ENV_FILE=".env"
+
+# Check if the .env file exists
+if [ ! -f "$ENV_FILE" ]; then
+    echo "The .env file is missing. Please ensure the .env file is present in the project root."
     exit 1
 fi
 
-# Change to the project directory
-cd $PROJECT_PATH
+# Stop and remove any existing container with the name 'sphinx' (if any)
+echo "Stopping and removing existing container (if any)..."
+sudo docker-compose down
 
-# Pull the latest changes from the Git repository (if needed)
-echo "Pulling the latest changes from the Git repository..."
-git pull origin master || { echo "Git pull failed"; exit 1; }
+# Pull the latest image for the base image if needed
+echo "Pulling the latest base image for the bot..."
+sudo docker pull python:3.11-slim
 
-# Build the Docker image
-echo "Building the Docker image..."
-sudo docker build -t $DOCKER_IMAGE_NAME -f $DOCKERFILE_PATH . || { echo "Docker build failed"; exit 1; }
+# Build and run the container using Docker Compose
+echo "Building Docker container using Docker Compose..."
+sudo docker-compose up --build -d
 
-# Stop and remove the previous container (if exists)
-echo "Stopping and removing previous container..."
-sudo docker stop $DOCKER_CONTAINER_NAME || true
-sudo docker rm $DOCKER_CONTAINER_NAME || true
+# Wait for the container to fully initialize
+echo "Waiting for the container to start..."
+sleep 5
 
-# Run the Docker container
-echo "Running the Docker container..."
-sudo docker run -d \
-  --name $DOCKER_CONTAINER_NAME \
-  --env-file $ENV_FILE_PATH \
-  $DOCKER_IMAGE_NAME || { echo "Docker run failed"; exit 1; }
-
-# Verify if the container is running
-echo "Checking if the container is running..."
-sudo docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
-
-if [ $? -eq 0 ]; then
-    echo "$DOCKER_CONTAINER_NAME is running successfully."
-else
-    echo "Failed to start the container."
-    exit 1
-fi
-
-echo "Deployment completed successfully!"
+# Show the logs of the running container
+echo "Displaying logs from the bot container:"
+sudo docker-compose logs -f sphinx
