@@ -6,10 +6,17 @@ import discord
 from discord.ext import commands
 import os
 import asyncio
+import json
 from utils.config_handler import DISCORD_TOKEN
 
 intents = discord.Intents.all()
-commands_prefix = '.' # Bot command prefix
+# load prefix from json file
+with open("config/bot_config.json", "r") as f:
+    prefixes = json.load(f)
+    commands_prefix = prefixes["prefix"]
+    print(f"Prefix loaded: {commands_prefix}")
+
+
 bot = commands.Bot(command_prefix=commands_prefix, intents=intents)
 
 # Load cogs
