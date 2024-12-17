@@ -1,7 +1,7 @@
 import discord
 from random import choice
 
-class RandomRedditPostGetter:
+class GetRedditPostHandler:
     def __init__(self, bot, subreddit_name: str, filters=None):
         """
         Initialize the media fetcher.
