@@ -6,7 +6,7 @@ from slash_commands.kernel_level.restart import Restart
 from slash_commands.kernel_level.test_join import TestJoin
 
 
-class Kernel(commands.Cog):
+class KernelLevel(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         #init the commands
@@ -27,4 +27,4 @@ class Kernel(commands.Cog):
 
 async def setup(bot):
     print("Kernel cog is ready!")
-    await bot.add_cog(Kernel(bot))
+    await bot.add_cog(KernelLevel(bot))
