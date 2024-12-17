@@ -1,14 +1,25 @@
-from slash_commands.user_level.command_base import CommandBase
 import discord
 from random import choice
 
-class GetRedditPost(CommandBase):
+class RandomRedditPostGetter:
     def __init__(self, bot, subreddit_name: str, filters=None):
-        super().__init__(bot)
+        """
+        Initialize the media fetcher.
+
+        :param bot: Discord bot instance.
+        :param subreddit_name: Subreddit to fetch media from.
+        :param filters: Optional function to filter posts.
+        """
+        self.bot = bot
         self.subreddit_name = subreddit_name
         self.filters = filters
 
-    async def execute(self, interaction: discord.Interaction):
+    async def fetch_and_send(self, interaction: discord.Interaction):
+        """
+        Fetch media from Reddit and send it as a response.
+
+        :param interaction: Discord interaction instance.
+        """
         # Get the Reddit cog
         reddit_cog = interaction.client.get_cog("Reddit")
         if not reddit_cog:
@@ -16,7 +27,7 @@ class GetRedditPost(CommandBase):
             return
 
         # Get the Reddit instance from the cog
-        reddit_instance = reddit_cog.get_reddit_instance()
+        reddit_instance = await reddit_cog.get_reddit_instance()
         if not reddit_instance:
             await interaction.response.send_message("Reddit API is not initialized. Please check your credentials!")
             return
