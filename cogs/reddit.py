@@ -1,7 +1,4 @@
-import discord
-from discord import app_commands
 from discord.ext import commands
-from random import choice
 import asyncpraw
 from utils.config_handler import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
 
