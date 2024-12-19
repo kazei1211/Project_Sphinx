@@ -26,5 +26,5 @@ class KernelCommandRegister(commands.Cog):
         await TestJoin(self.bot).execute(interaction, member)
 
 async def setup(bot):
-    print("Kernel cog is ready!")
+    print("Kernel command register is ready!")
     await bot.add_cog(KernelCommandRegister(bot))

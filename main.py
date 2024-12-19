@@ -30,6 +30,15 @@ async def load_cogs():
             except Exception as load_error:
                 print(f'Failed to load {filename}: {load_error}')
 
+    for filename in os.listdir("./registers"):
+        if filename.endswith(".py") and filename != "__init__.py":
+            register_name = filename[:-3]
+            try:
+                await bot.load_extension(f"registers.{register_name}")  # Asynchronous loading
+                print(f'Loaded {filename} successfully!')
+            except Exception as load_error:
+                print(f'Failed to load {filename}: {load_error}')
+
 
 # Main function to start the bot
 async def main():
