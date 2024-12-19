@@ -1,12 +1,12 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
-from slash_commands.kernel_level.shutdown import Shutdown
-from slash_commands.kernel_level.restart import Restart
-from slash_commands.kernel_level.test_join import TestJoin
+from slash_commands.kernel.shutdown import Shutdown
+from slash_commands.kernel.restart import Restart
+from slash_commands.kernel.test_join import TestJoin
 
 
-class KernelLevel(commands.Cog):
+class KernelCommandRegister(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         #init the commands
@@ -27,4 +27,4 @@ class KernelLevel(commands.Cog):
 
 async def setup(bot):
     print("Kernel cog is ready!")
-    await bot.add_cog(KernelLevel(bot))
+    await bot.add_cog(KernelCommandRegister(bot))

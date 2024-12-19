@@ -54,7 +54,7 @@ echo "Checking if the container is running..."
 sudo docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
 
 if [ $? -eq 0 ]; then
-    echo "$DOCKER_CONTAINER_NAME is running successfully."
+    echo "$DOCKER_CONTAINER_NAME is up and running!"
 else
     echo "Failed to start the container."
     exit 1
