@@ -2,14 +2,16 @@
 FROM python:3.11-slim
 
 # Set the working directory in the container
-WORKDIR /projetcs/Sphinx
+WORKDIR /projects/Sphinx
 
-# Copy the current directory contents into the container
-COPY . .
+# Copy only the requirements file first to leverage Docker caching
+COPY requirements.txt ./
 
 # Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy the rest of the application files
+COPY . .
 
-# Run the bot when the container starts
+# Set the default command to run the bot
 CMD ["python", "main.py"]

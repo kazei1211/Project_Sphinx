@@ -12,6 +12,7 @@ env/
 venv/
 
 # .env file for sensitive information (e.g., token, credentials)
+.env.prod
 .env
 
 # MacOS system files
@@ -48,5 +49,5 @@ build/
 # PyCharm project files
 *.iml
 
-.env
+
 .venv

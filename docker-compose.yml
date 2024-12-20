@@ -2,21 +2,15 @@ version: '3.8'
 
 services:
   sphinx:
-    # Use the Dockerfile in the current directory to build the image
     build:
       context: .
       dockerfile: Dockerfile
     container_name: sphinx
-    # Set environment variables from the .env file
     env_file:
-      - .env
-    # Expose ports if your bot needs any
+      - ${ENV_FILE:-.env}  # Use .env by default or override with ENV_FILE
     ports:
-      - "5000:5000"  # Example: change the ports according to your needs
-    # Restart policy to ensure the container stays up
+      - "5000:5000"  # Adjust based on your app's needs
     restart: always
-#    # Mount volume (optional: you can persist data if needed)
     volumes:
-      - .:/projects/Sphinx
-#    # Run the bot when the container starts
+      - .:/projects/Sphinx  # Ensure this is intentional for local dev
     command: python main.py
