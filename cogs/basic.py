@@ -1,6 +1,8 @@
 import discord
+import requests
 from discord.ext import commands
 from discord import app_commands
+
 
 class Basic(commands.Cog):
 
@@ -28,6 +30,33 @@ class Basic(commands.Cog):
     @commands.command()
     async def porn(self, ctx):
         await ctx.send('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+
+    @commands.command()
+    async def chat(self, ctx, *, query: str):
+        """Command to send a query to the FastAPI API and return the response."""
+        try:
+            # Send a POST request to the FastAPI API
+            response = requests.post("http://0.0.0.0:3147/query", json={"query": query})
+
+            # Check if the response was successful
+            if response.status_code == 200:
+                data = response.json()
+                if "response" in data:
+                    # Send the response back to Discord
+                    await ctx.send(f"Response: {data['response']}")
+                else:
+                    # If the response doesn't contain "response", send an error message
+                    await ctx.send(f"Error: {data.get('error', 'Unknown error')}")
+            elif response.status_code == 404:
+                await ctx.send("Sphinx have no idea what you're looking for.")
+            else:
+                await ctx.send("Sphinx is having a headache xwx")
+
+        except Exception as e:
+            await ctx.send(f"Sphinx is having a really bad headache xwx")
+
+
+
 
     async def cog_unload(self) -> None:
         print('Basic cog is unloaded!')
