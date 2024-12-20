@@ -2,9 +2,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from slash_commands.reddit.get_cat_pic import GetCatPic
-from slash_commands.reddit.get_meme import GetMeme
-from slash_commands.reddit.get_random_post import GetRandomPost
+from commands.slash_commands.reddit.get_cat_pic import GetCatPic
+from commands.slash_commands.reddit.get_meme import GetMeme
+from commands.slash_commands.reddit.get_random_post import GetRandomPost
 
 class RedditCommandRegister(commands.Cog):
     def __init__(self, bot):

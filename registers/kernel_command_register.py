@@ -1,9 +1,9 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
-from slash_commands.kernel.shutdown import Shutdown
-from slash_commands.kernel.restart import Restart
-from slash_commands.kernel.test_join import TestJoin
+from commands.slash_commands.kernel.shutdown import Shutdown
+from commands.slash_commands.kernel.restart import Restart
+from commands.slash_commands.kernel.test_join import TestJoin
 
 
 class KernelCommandRegister(commands.Cog):

@@ -1,6 +1,6 @@
 import discord
 from random import choice
-from slash_commands.reddit.command_base import CommandBase
+from commands.slash_commands.reddit.command_base import CommandBase
 from utils.get_reddit_post_handler import GetRedditPostHandler
 
 
