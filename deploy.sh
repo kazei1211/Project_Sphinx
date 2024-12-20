@@ -1,5 +1,5 @@
 #!/bin/bash
-
+DOCKER_CONTAINER_NAME="sphinx"
 # Ensure that Docker and Docker Compose are installed
 if ! command -v docker &> /dev/null; then
     echo "Docker is not installed. Please install Docker first."
@@ -25,6 +25,8 @@ export ENV_FILE
 
 # Stop and remove any existing container with the name 'sphinx' (if any)
 echo "Stopping and removing existing container (if any)..."
+sudo docker stop $DOCKER_CONTAINER_NAME || true
+sudo docker rm $DOCKER_CONTAINER_NAME || true
 sudo docker-compose down || true  # Stops and removes the container gracefully
 
 # Pull the latest image for the base image if needed
@@ -39,6 +41,17 @@ sudo ENV_FILE="$ENV_FILE" docker-compose up --build -d
 echo "Waiting for the container to start..."
 sleep 5
 
-# Show the logs of the running container
-echo "Displaying logs from the bot container:"
-sudo docker-compose logs -f sphinx
+# Verify if the container is running
+echo "Checking if the container is running..."
+sudo docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
+
+if [ $? -eq 0 ]; then
+    echo "$DOCKER_CONTAINER_NAME is up and running!"
+else
+    echo "Failed to start the container."
+    exit 1
+fi
+
+## Show the logs of the running container
+#echo "Displaying logs from the bot container:"
+#sudo docker-compose logs -f sphinx
