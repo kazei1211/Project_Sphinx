@@ -6,7 +6,7 @@ DOCKER_IMAGE_NAME="sphinx"
 DOCKER_CONTAINER_NAME="sphinx"
 DOCKERFILE_PATH="./Dockerfile"
 REQUIREMENTS_PATH="./requirements.txt"
-ENV_FILE_PATH="./.env"
+ENV_FILE_PATH="./.env.prod"
 PROJECT_PATH="/projects/Sphinx"
 
 # Check if the necessary files exist
@@ -25,8 +25,8 @@ if [ ! -f "$ENV_FILE_PATH" ]; then
     exit 1
 fi
 
-# Change to the project directory
-cd $PROJECT_PATH
+## Change to the project directory
+#cd $PROJECT_PATH
 
 # Pull the latest changes from the Git repository (if needed)
 echo "Pulling the latest changes from the Git repository..."

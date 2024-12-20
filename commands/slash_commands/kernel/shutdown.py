@@ -1,4 +1,4 @@
-from slash_commands.kernel.command_base import CommandBase
+from commands.slash_commands.kernel.command_base import CommandBase
 from utils.admins_handler import is_admin
 
 class Shutdown(CommandBase):
