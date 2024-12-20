@@ -49,6 +49,9 @@ sudo docker run -d \
   --restart unless-stopped \
   $DOCKER_IMAGE_NAME || { echo "Docker run failed"; exit 1; }
 
+echo "Cleaning the left over..."
+sudo docker image prune -f
+
 # Verify if the container is running
 echo "Checking if the container is running..."
 sudo docker ps | grep $DOCKER_CONTAINER_NAME > /dev/null
