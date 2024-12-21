@@ -43,7 +43,7 @@ class Basic(commands.Cog):
                 data = response.json()
                 if "response" in data:
                     # Send the response back to Discord
-                    await ctx.send(f"Response: {data['response']}")
+                    await ctx.send(f"{data['response']}")
                 else:
                     # If the response doesn't contain "response", send an error message
                     await ctx.send(f"Error: {data.get('error', 'Unknown error')}")
