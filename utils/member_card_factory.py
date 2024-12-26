@@ -6,7 +6,7 @@ import json
 
 from utils.text_handler import TextHandler
 from utils.get_banner_handler import GetBannerHandler
-class MemberCard:
+class MemberCardFactory:
     def __init__(self, bot):
         self.bot = bot
         self.name_font_size = 100
