@@ -10,6 +10,7 @@ class MemberJoinHandler(commands.Cog):
         self.bot = bot
         self.new_card = MemberCard(bot)
         self.themes = self.load_themes()
+
     @staticmethod
     def load_themes():
         config_path = "./config/card_themes.json"
@@ -35,30 +36,33 @@ class MemberJoinHandler(commands.Cog):
         except Exception as e:
             print(f"Error creating or sending the welcome card: {e}")
 
-
     @app_commands.command(name="my_card", description="Get your member card.")
     @app_commands.describe(theme="Select a theme for your card.")
     async def my_card(self, interaction: discord.Interaction, theme: str, member: discord.Member = None):
+        if member is None:
+            member = interaction.user
+
         if theme not in self.themes:
             await interaction.response.send_message(
                 f"Invalid theme selected! Available themes are: {', '.join(self.themes)}", ephemeral=True
             )
             return
 
-        if member is None:
-            member = interaction.user
+        await interaction.response.defer()  # Acknowledge the interaction early
 
         try:
             generator = MemberCard(self.bot)
             card = await generator.card_template(member, theme=theme)
+
             # Convert the card to a file
             card_file = discord.File(fp=card.image_bytes, filename="member_card.png")
-            await interaction.response.send_message("Here is your member card!", file=card_file)
+            await interaction.followup.send("Here is your member card!", file=card_file)
         except Exception as e:
-            await interaction.response.send_message(
+            import traceback
+            traceback.print_exc()  # Print the full error traceback to the console
+            await interaction.followup.send(
                 "An error occurred while creating your member card. Please try again later!", ephemeral=True
             )
-            print(f"Error creating member card: {e}")
 
     @my_card.autocomplete("theme")
     async def theme_autocomplete(self, interaction: discord.Interaction, current: str):

@@ -1,12 +1,11 @@
 import discord
-from discord import http
 import os
 import easy_pil
 import random
 import json
 
 from utils.text_handler import TextHandler
-
+from utils.get_banner_handler import GetBannerHandler
 class MemberCard:
     def __init__(self, bot):
         self.bot = bot
@@ -23,7 +22,6 @@ class MemberCard:
         self.member_banner_image = None
         self.date_pos_x = 1240
         self.themes = self.load_themes()
-        self.interaction = discord.Interaction
 
     # Load the themes from the configuration file
     @staticmethod
@@ -64,44 +62,6 @@ class MemberCard:
             self.name_font_size = 60
             self.name_pos_y = 790
 
-    # Get the banner of the member
-    async def get_banner(self, member: discord.Member, get_animated: bool = True, global_banner: bool = False):
-        try:
-            if global_banner:
-                req2 = await self.bot.http.request(discord.http.Route("GET", "/guilds/{guild_id}/members/{member_id}", guild_id=member.guild.id, member_id=member.id))
-                server_banner_id = req2.get("banner")
-
-                if server_banner_id:
-                    print(f"Server Banner ID: {server_banner_id}")
-                    if get_animated:
-                        is_animated = server_banner_id.startswith("a_")
-                        extension = "gif" if is_animated else "png"
-                        return f"https://cdn.discordapp.com/guilds/{member.guild.id}/users/{member.id}/banners/{server_banner_id}.{extension}?size=4096&ignore=true"
-                    else:
-                        return f"https://cdn.discordapp.com/guilds/{member.guild.id}/users/{member.id}/banners/{server_banner_id}.png?size=4096&ignore=true"
-                else:
-                    return None
-            else:
-                req = await self.bot.http.request(discord.http.Route("GET", "/users/{uid}", uid=member.id))
-                banner_id = req.get("banner")
-                if banner_id:
-                    # Construct the banner URL
-                    print(f"Banner ID: {banner_id}")
-                    if get_animated:
-                        # Determine the correct file extension
-                        is_animated = banner_id.startswith("a_")  # Animated banners start with "a_"
-                        extension = "gif" if is_animated else "png"
-                        return f"https://cdn.discordapp.com/banners/{member.id}/{banner_id}.{extension}?size=2048"
-
-                    else:
-                        return f"https://cdn.discordapp.com/banners/{member.id}/{banner_id}.png?size=2048"
-                else:
-                    # No banner found
-                    return None
-        except Exception as e:
-            print(f"Error fetching banner: {e}")
-            return None
-
     # Return the new member card
     async def new_member_card(self, member: discord.Member):
         bg = await self.card_template(member, True)
@@ -130,7 +90,8 @@ class MemberCard:
         card_bottom_shape1 = [(0, 900), (0, 1080), (1920, 1080), (1920, 900)]
         card_bottom_shape2 = [(0, 720), (0, 1080), (1920, 1080), (1920, 720)]
 
-        member_banner = await self.get_banner(member, False)
+        fetcher = GetBannerHandler(self.bot)
+        member_banner = await fetcher.get_banner(member, False)
         if member_banner:
             try:
                 self.member_banner_image = await easy_pil.load_image_async(member_banner)
