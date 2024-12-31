@@ -1,13 +1,11 @@
-from utils.dependency_handler import validate_dependencies
+from utils.credentials.dependency_handler import validate_dependencies
 validate_dependencies()
-
-
 import discord
 from discord.ext import commands
 import os
 import asyncio
 import json
-from utils.config_handler import DISCORD_TOKEN
+from utils.credentials.credentials_handler import DISCORD_TOKEN
 
 intents = discord.Intents.all()
 # load prefix from json file

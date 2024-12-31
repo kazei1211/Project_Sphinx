@@ -1,6 +1,6 @@
 from discord.ext import commands
 import asyncpraw
-from utils.config_handler import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
+from utils.credentials.credentials_handler import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET
 
 
 class Reddit(commands.Cog):

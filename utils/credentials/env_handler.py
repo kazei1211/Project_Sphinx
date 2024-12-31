@@ -1,7 +1,7 @@
 import os
 
 # Ensure the .env file exists; if not, create it and prompt the user for input
-def ensure_env_file(file_path=".env", target_region="Credentials", check_path="utils/config_handler.py"):
+def ensure_env_file(file_path=".env", target_region="Credentials", check_path="utils/credentials/credentials_handler.py"):
     if not os.path.exists(file_path):
         print(f"{file_path} not found, generating template...")
         env_generator(file_path, check_path, target_region)

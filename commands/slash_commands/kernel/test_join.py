@@ -3,7 +3,7 @@ from utils.admins_handler import is_admin
 import discord
 
 class TestJoin(CommandBase):
-    async def execute(self, interaction, member:discord.Member = None):
+    async def execute(self, interaction, member:discord.Member = None, **kwargs):
         """Simulates a member joining the server."""
         # Check if the user has admin privileges
         if not await is_admin(interaction):

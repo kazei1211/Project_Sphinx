@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from utils.env_handler import ensure_env_file
+from utils.credentials.env_handler import ensure_env_file
 
 if ensure_env_file():
     load_dotenv()

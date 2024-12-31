@@ -46,14 +46,25 @@ class Basic(commands.Cog):
                     await ctx.send(f"{data['response']}")
                 else:
                     # If the response doesn't contain "response", send an error message
-                    await ctx.send(f"Error: {data.get('error', 'Unknown error')}")
+                    print(f"Error: {data.get('error', 'Unknown error')}")
+                    await ctx.send("Internal Neural Reasoning module Error. Incapable of answer your question. Sorry")
             elif response.status_code == 404:
-                await ctx.send("Sphinx have no idea what you're looking for.")
+                await ctx.send("Sphinx has no idea what you're looking for.")
             else:
-                await ctx.send("Sphinx is having a headache xwx")
+                await ctx.send("Your question is beyond my capability ")
 
+        except requests.exceptions.ConnectionError:
+            # Handle connection error
+            await ctx.send("Reasoning module not recognized. Cannot answer your queries.")
+        except requests.exceptions.RequestException as e:
+            # Handle other request-related exceptions
+            await ctx.send("Reasoning module central link broken. Cannot answer your queries.")
+            print(e)
         except Exception as e:
-            await ctx.send(f"Sphinx is having a really bad headache xwx")
+            # Handle general exceptions
+            await ctx.send("Sphinx is having a really bad headache xwx")
+            print(e)
+
 
 
 
