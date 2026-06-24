@@ -3,20 +3,26 @@ from discord.ext import commands, tasks
 import json
 import random
 
+_activities_cache = None
 
-def load_activities():
-    try:
-        with open("config/activities.json", "r") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        print("Activities.json not found!")
-        print("Setting activities to default...")
-        return []
+
+def _load_activities_cached():
+    global _activities_cache
+    if _activities_cache is None:
+        try:
+            with open("config/activities.json", "r") as f:
+                _activities_cache = json.load(f)
+        except FileNotFoundError:
+            print("Activities.json not found!")
+            print("Setting activities to default...")
+            _activities_cache = []
+    return _activities_cache
+
 
 class StatusAndActivity(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.activities = load_activities()
+        self.activities = _load_activities_cached()
 
     @tasks.loop(seconds=300)
     async def change_activity(self):

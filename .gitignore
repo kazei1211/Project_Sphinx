@@ -24,6 +24,7 @@ Thumbs.db
 # IDE/editor files
 .vscode/
 .idea/
+.cursor/
 *.swp
 *.swo
 

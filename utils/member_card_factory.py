@@ -6,39 +6,68 @@ import json
 
 from utils.text_handler import TextHandler
 from utils.get_banner_handler import GetBannerHandler
+
+
 class MemberCardFactory:
+    _font_cache = {}
+    _themes_cache = None
+
     def __init__(self, bot):
         self.bot = bot
         self.name_font_size = 100
         self.name_pos_y = 765
-        self.font_small = easy_pil.Font.poppins(size=70, variant="bold")
-        self.font_smaller = easy_pil.Font.poppins(size=60, variant="bold")
-        self.font_big = easy_pil.Font.poppins(size=100, variant="bold")
-        self.name_font = easy_pil.Font.poppins(size=self.name_font_size, variant="bold")
         self.font_path = "./data/fonts/Poppins-Bold.ttf"
         self.name_box_start_x = 770
         self.box_width = 1920 - self.name_box_start_x
         self.image_path = "./data/images/welcome_images"
         self.member_banner_image = None
         self.date_pos_x = 1240
-        self.themes = self.load_themes()
+        self.themes = self._load_themes_cached()
+
+    @classmethod
+    def _load_themes_cached(cls):
+        if cls._themes_cache is None:
+            config_path = "./config/card_themes.json"
+            if os.path.exists(config_path):
+                try:
+                    with open(config_path, "r") as f:
+                        cls._themes_cache = json.load(f)
+                    print("Themes loaded successfully.")
+                except json.JSONDecodeError as e:
+                    print(f"Error parsing theme configuration file: {e}")
+                    cls._themes_cache = {}
+            else:
+                print(f"Theme configuration file not found at {config_path}.")
+                cls._themes_cache = {}
+        return cls._themes_cache
+
+    @classmethod
+    def get_font(cls, size: int, variant: str = "bold"):
+        key = (size, variant)
+        if key not in cls._font_cache:
+            cls._font_cache[key] = easy_pil.Font.poppins(size=size, variant=variant)
+        return cls._font_cache[key]
+
+    @property
+    def font_small(self):
+        return self.get_font(70, "bold")
+
+    @property
+    def font_smaller(self):
+        return self.get_font(60, "bold")
+
+    @property
+    def font_big(self):
+        return self.get_font(100, "bold")
+
+    @property
+    def name_font(self):
+        return self.get_font(self.name_font_size, "bold")
 
     # Load the themes from the configuration file
     @staticmethod
     def load_themes():
-        config_path = "./config/card_themes.json"
-        if not os.path.exists(config_path):
-            print(f"Theme configuration file not found at {config_path}.")
-            return {}
-
-        try:
-            with open(config_path, "r") as f:
-                themes = json.load(f)
-                print("Themes loaded successfully.")
-                return themes
-        except json.JSONDecodeError as e:
-            print(f"Error parsing theme configuration file: {e}")
-            return {}
+        return MemberCardFactory._load_themes_cached()
 
     # Get a random background image
     @staticmethod
@@ -98,9 +127,9 @@ class MemberCardFactory:
                 bg = easy_pil.Editor(self.member_banner_image).resize((1920, 1080), True)
             except Exception as e:
                 print(f"Error loading banner image: {e}")
-                bg = easy_pil.Editor(f"{self.image_path}/{randomized_image}").resize((1920, 1080), False)
+                bg = easy_pil.Editor(os.path.join(self.image_path, randomized_image)).resize((1920, 1080), False)
         else:
-            bg = easy_pil.Editor(f"{self.image_path}/{randomized_image}").resize((1920, 1080), False)
+            bg = easy_pil.Editor(os.path.join(self.image_path, randomized_image)).resize((1920, 1080), False)
 
         member_avatar_image = await easy_pil.load_image_async(str(member.avatar.url))
         member_avatar = easy_pil.Editor(member_avatar_image).resize((350, 350), False).circle_image()

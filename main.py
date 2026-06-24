@@ -7,7 +7,8 @@ import asyncio
 import json
 from utils.credentials.credentials_handler import DISCORD_TOKEN
 
-intents = discord.Intents.all()
+intents = discord.Intents.default()
+intents.members = True
 # load prefix from json file
 with open("config/bot_config.json", "r") as f:
     prefixes = json.load(f)
