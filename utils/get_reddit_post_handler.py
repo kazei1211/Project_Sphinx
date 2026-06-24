@@ -42,7 +42,7 @@ class GetRedditPostHandler:
                 if self.filters and not self.filters(post):
                     continue
 
-                                if not post.over_18 and post.author is not None and any(post.url.endswith(ext) for ext in ['jpg', 'png', 'jpeg']):
+                if not post.over_18 and post.author is not None and any(post.url.endswith(ext) for ext in ['jpg', 'png', 'jpeg']):
                     posts_list.append((post.url, post.author.name))
                 elif post.author is None:
                     posts_list.append((post.url, 'Unknown'))
