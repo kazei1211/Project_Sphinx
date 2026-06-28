@@ -25,12 +25,12 @@ class GetBanner(CommandBase):
                                                         global_banner=server)
 
             if server:
-                banner_type = "Global"
-            else:
                 banner_type = "Server"
+            else:
+                banner_type = "Global"
 
             if banner_url is None:
-                await interaction.response.send_message(f"This member doesn't have any {banner_type} yet.")
+                await interaction.response.send_message(f"This member doesn't have any {banner_type} banner yet.")
 
             embed = discord.Embed(
                 title=f"{banner_type} banner of {member.name}:",

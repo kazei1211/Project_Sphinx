@@ -10,6 +10,7 @@ from utils.credentials.credentials_handler import DISCORD_TOKEN
 
 intents = discord.Intents.default()
 intents.members = True
+intents.message_content = True  # Required for prefix commands
 # load prefix from json file
 with open("config/bot_config.json", "r") as f:
     prefixes = json.load(f)
