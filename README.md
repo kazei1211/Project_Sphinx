@@ -489,4 +489,4 @@ python utils/package_updater.py --update
 
 ## License
 
-No license declared. Source is *all rights reserved* by the project owner until one is added.
+This project is licensed under the [MIT License](LICENSE).
