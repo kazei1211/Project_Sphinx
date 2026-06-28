@@ -1,0 +1,40 @@
+# Optional: HTTP ingress for exposing the bot's metrics/status endpoint
+# Uncomment and configure the ingress class for your cluster (nginx, traefik, contour, etc.)
+#
+# Requirements:
+#   - An Ingress controller must be installed in your cluster
+#   - Adjust the `host` to your domain
+#   - Add TLS by creating a TLS Secret or using cert-manager for automatic HTTPS
+#
+# For cert-manager + Let's Encrypt:
+#   1. Install cert-manager: kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.14.0/cert-manager.yaml
+#   2. Uncomment the annotations below and add a ClusterIssuer
+#
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: sphinx-bot-ingress
+#   namespace: sphinx-bot
+#   annotations:
+#     # NGINX Ingress Controller example
+#     # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+#     #
+#     # cert-manager + Let's Encrypt (replace with your ClusterIssuer name)
+#     # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+# spec:
+#   ingressClassName: nginx  # or "traefik", "contour", etc.
+#   tls:
+#     - hosts:
+#         - sphinx-bot.example.com
+#       secretName: sphinx-bot-tls
+#   rules:
+#     - host: sphinx-bot.example.com
+#       http:
+#         paths:
+#           - path: /
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: sphinx-bot-service
+#                 port:
+#                   number: 8080

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sphinx-config
+  namespace: sphinx-bot
+data:
+  BOT_PREFIX: ";"
+  STATUS_INTERVAL: "300"

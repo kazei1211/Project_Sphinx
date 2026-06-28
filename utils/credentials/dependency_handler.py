@@ -2,6 +2,8 @@ import sys
 import subprocess
 from importlib.metadata import version as get_version, PackageNotFoundError
 
+AUTO_UPDATE = True  # Set to False to disable auto-update on startup
+
 
 def install_package(requirement: str):
     try:
@@ -61,3 +63,18 @@ def validate_dependencies(requirements_file: str = "requirements.txt"):
     except FileNotFoundError:
         print(f"Error: {requirements_file} not found.")
         sys.exit(1)
+
+
+def check_and_update_packages():
+    if not AUTO_UPDATE:
+        return
+    
+    try:
+        from utils.package_updater import auto_update
+        print("\n" + "=" * 50)
+        print("Auto-update check starting...")
+        print("=" * 50)
+        auto_update(check_only=False)
+        print("=" * 50 + "\n")
+    except ImportError:
+        pass  # package_updater not available

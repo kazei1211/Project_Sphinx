@@ -1,5 +1,6 @@
-from utils.credentials.dependency_handler import validate_dependencies
+from utils.credentials.dependency_handler import validate_dependencies, check_and_update_packages
 validate_dependencies()
+check_and_update_packages()
 import discord
 from discord.ext import commands
 import os

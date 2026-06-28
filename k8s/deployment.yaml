@@ -1,0 +1,164 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sphinx-bot
+  labels:
+    app: sphinx
+    environment: production
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sphinx-config
+  namespace: sphinx-bot
+data:
+  BOT_PREFIX: ";"
+  STATUS_INTERVAL: "300"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sphinx-secrets
+  namespace: sphinx-bot
+type: Opaque
+stringData:
+  DISCORD_TOKEN: "YOUR_DISCORD_BOT_TOKEN"
+  REDDIT_CLIENT_ID: "YOUR_REDDIT_CLIENT_ID"
+  REDDIT_CLIENT_SECRET: "YOUR_REDIT_CLIENT_SECRET"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sphinx-bot
+  namespace: sphinx-bot
+  labels:
+    app: sphinx
+    tier: bot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sphinx
+  template:
+    metadata:
+      labels:
+        app: sphinx
+        tier: bot
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      # Run as non-root user (matches Dockerfile's sphinx user)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+      containers:
+        - name: sphinx-bot
+          image: ghcr.io/your-username/project-sphinx:latest
+          imagePullPolicy: Always
+
+          env:
+            - name: BOT_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: sphinx-config
+                  key: BOT_PREFIX
+            - name: STATUS_INTERVAL
+              valueFrom:
+                configMapKeyRef:
+                  name: sphinx-config
+                  key: STATUS_INTERVAL
+
+            - name: DISCORD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sphinx-secrets
+                  key: DISCORD_TOKEN
+            - name: REDDIT_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: sphinx-secrets
+                  key: REDDIT_CLIENT_ID
+            - name: REDDIT_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sphinx-secrets
+                  key: REDDIT_CLIENT_SECRET
+
+          ports:
+            - containerPort: 8080
+              name: metrics
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import sys; sys.exit(0)"
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            failureThreshold: 3
+
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import sys; sys.exit(0)"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+
+          lifecycle:
+            preStop:
+              exec:
+                command: ["python", "-c", "print('Sphinx is going to sleep...')"]
+
+      restartPolicy: Always
+
+      # Node affinity/ tolerations for specific node pools
+      # Uncomment and adjust if using tainted nodes
+      # tolerations:
+      #   - key: "discord-bot"
+      #     operator: "Exists"
+      #     effect: "NoSchedule"
+      # nodeSelector:
+      #   discord-bot: "true"
+
+---
+# Optional: Horizontal Pod Autoscaler for scaling based on CPU/memory
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sphinx-bot-hpa
+  namespace: sphinx-bot
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sphinx-bot
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

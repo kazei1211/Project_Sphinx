@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sphinx-bot-service
+  namespace: sphinx-bot
+  labels:
+    app: sphinx
+spec:
+  type: ClusterIP  # Bot doesn't need external traffic, but enables internal service discovery
+  selector:
+    app: sphinx
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+---
+# PodDisruptionBudget — ensures at least 1 pod stays available during voluntary disruptions
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sphinx-bot-pdb
+  namespace: sphinx-bot
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: sphinx
