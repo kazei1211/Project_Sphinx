@@ -1,6 +1,6 @@
-discord.py==2.4.0
+discord.py>=2.6.4
 asyncpraw==7.8.0
 python-dotenv==1.0.1
-easy-pil==0.4.0
-pillow==10.4.0
-setuptools==75.6.0
+easy-pil>=0.6.1
+pillow>=12.2.0
+setuptools>=75.6.0
