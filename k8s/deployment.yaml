@@ -4,27 +4,11 @@ metadata:
   name: sphinx-bot
   labels:
     app: sphinx
-    environment: production
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: sphinx-config
-  namespace: sphinx-bot
-data:
-  BOT_PREFIX: ";"
-  STATUS_INTERVAL: "300"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: sphinx-secrets
-  namespace: sphinx-bot
-type: Opaque
-stringData:
-  DISCORD_TOKEN: "YOUR_DISCORD_BOT_TOKEN"
-  REDDIT_CLIENT_ID: "YOUR_REDDIT_CLIENT_ID"
-  REDDIT_CLIENT_SECRET: "YOUR_REDIT_CLIENT_SECRET"
+    # Pod Security Standards — restricted profile (must run as non-root, no
+    # privileged escalation, restricted capabilities, seccomp RuntimeDefault)
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -35,7 +19,11 @@ metadata:
     app: sphinx
     tier: bot
 spec:
+  # A single replica is correct for a Discord bot: scaling horizontally would
+  # multiply the same DISCORD_TOKEN, and Discord rate-limits per token.
   replicas: 1
+  strategy:
+    type: Recreate   # only one pod allowed; never roll two at once
   selector:
     matchLabels:
       app: sphinx
@@ -44,53 +32,36 @@ spec:
       labels:
         app: sphinx
         tier: bot
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "8080"
     spec:
-      # Run as non-root user (matches Dockerfile's sphinx user)
+      # Force the bot onto the worker node. Your 2-node lab has etheria
+      # (control plane, 4 GB) and etheriawrk01 (worker, 128 GB SSD + 500 GB HDD);
+      # the worker has the resources for this pod.
+      nodeSelector:
+        kubernetes.io/hostname: etheriawrk01
+
+      # Run as non-root. Matches the `sphinx` user created in the Dockerfile.
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Tolerate a default-worker taint if you ever add one to etheriawrk01.
+      # Harmless when the taint isn't present.
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
 
       containers:
         - name: sphinx-bot
-          image: ghcr.io/your-username/project-sphinx:latest
-          imagePullPolicy: Always
-
-          env:
-            - name: BOT_PREFIX
-              valueFrom:
-                configMapKeyRef:
-                  name: sphinx-config
-                  key: BOT_PREFIX
-            - name: STATUS_INTERVAL
-              valueFrom:
-                configMapKeyRef:
-                  name: sphinx-config
-                  key: STATUS_INTERVAL
-
-            - name: DISCORD_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: sphinx-secrets
-                  key: DISCORD_TOKEN
-            - name: REDDIT_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: sphinx-secrets
-                  key: REDDIT_CLIENT_ID
-            - name: REDDIT_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: sphinx-secrets
-                  key: REDDIT_CLIENT_SECRET
-
-          ports:
-            - containerPort: 8080
-              name: metrics
+          # Pin to a git-tag-style tag, never `:latest`. Combined with
+          # imagePullPolicy: IfNotPresent, this gives you clean rollbacks:
+          #   kubectl rollout undo deployment/sphinx-bot -n sphinx-bot
+          image: ghcr.io/kazei1211/project-sphinx:1.0.0
+          imagePullPolicy: IfNotPresent
 
           resources:
             requests:
@@ -100,24 +71,31 @@ spec:
               cpu: 500m
               memory: 512Mi
 
+          # No ports. Discord bots open an outbound WebSocket to Discord's
+          # gateway; they do not serve inbound HTTP.
+
+          # Probes that don't depend on an HTTP server. The bot is a long-lived
+          # process that prints "Sphinx is ready!" to stdout. We can't probe
+          # stdout, but we can probe the file system for .env (which must
+          # exist if the image was built correctly with --secret).
           livenessProbe:
             exec:
-              command:
-                - python
-                - -c
-                - "import sys; sys.exit(0)"
+              command: ["sh", "-c", "test -f /projects/Sphinx/.env"]
             initialDelaySeconds: 30
             periodSeconds: 60
             failureThreshold: 3
-
           readinessProbe:
             exec:
-              command:
-                - python
-                - -c
-                - "import sys; sys.exit(0)"
+              command: ["sh", "-c", "test -f /projects/Sphinx/.env"]
             initialDelaySeconds: 10
             periodSeconds: 30
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false   # bot writes config to CWD at runtime
+            capabilities:
+              drop:
+                - ALL
 
           lifecycle:
             preStop:
@@ -125,40 +103,3 @@ spec:
                 command: ["python", "-c", "print('Sphinx is going to sleep...')"]
 
       restartPolicy: Always
-
-      # Node affinity/ tolerations for specific node pools
-      # Uncomment and adjust if using tainted nodes
-      # tolerations:
-      #   - key: "discord-bot"
-      #     operator: "Exists"
-      #     effect: "NoSchedule"
-      # nodeSelector:
-      #   discord-bot: "true"
-
----
-# Optional: Horizontal Pod Autoscaler for scaling based on CPU/memory
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: sphinx-bot-hpa
-  namespace: sphinx-bot
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: sphinx-bot
-  minReplicas: 1
-  maxReplicas: 3
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: 80
