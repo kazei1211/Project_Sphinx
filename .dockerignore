@@ -4,3 +4,10 @@ __pycache__
 *.pyc
 .vscode
 .venv
+# Keep secrets and deploy files out of the image
+git
+git.pub
+.env
+.env.*
+k8s/
+.github/

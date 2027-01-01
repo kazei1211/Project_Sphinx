@@ -52,3 +52,11 @@ build/
 
 
 .venv
+# SSH keys and other secrets
+/git
+/git.pub
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+k8s/secret.yaml
